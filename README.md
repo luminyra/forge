@@ -68,7 +68,7 @@ backend catalog 中的 `configured` 只代表执行规则已经登记。工具�
 
 `generate` 子命令默认输出每个服务的确定性 backend job 描述。默认模式只描述适配器、输入路径、输出目录和命令模板，不执行外部工具。JSON 中的 `generated` 明确为 `false`，因此计划不能被误读成已生成 SDK。
 
-显式传入 `-execute` 才会启用受限执行器。执行器会先验证所有契约路径，再把产物写入临时目录，全部命令成功后原子替换输出目录。失败时保留既有输出，不发布半成品。执行器只允许 `buf`、`openapi-generator-cli`、服务自有的 `scripts/generate-sdk.sh`，以及受限的 `node clients/typescript/tool/generate.mjs <typescript|swift|kotlin>`。它不会通过 shell 拼接命令，也不会自动下载工具。`custom` 契约必须由服务仓库提供经过审查的 `scripts/generate-sdk.sh`，执行器会按 manifest 的每个 target 调用并传递 `SDK_OUTPUT_DIR` 与 `SDK_TARGET`，缺少脚本时明确失败。
+显式传入 `-execute` 才会启用受限执行器。执行器会先验证所有契约路径，再把产物写入临时目录，全部命令成功后原子替换输出目录。失败时保留既有输出，不发布半成品。执行器只允许 `buf`、`openapi-generator-cli`、服务自有的 `scripts/generate-sdk.sh`，以及受限的 `node sdk/typescript/tool/generate.mjs <typescript|swift|kotlin>`。它不会通过 shell 拼接命令，也不会自动下载工具。`custom` 契约必须由服务仓库提供经过审查的 `scripts/generate-sdk.sh`，执行器会按 manifest 的每个 target 调用并传递 `SDK_OUTPUT_DIR` 与 `SDK_TARGET`，缺少脚本时明确失败。
 
 ```sh
 # 仅输出计划，不执行外部命令
@@ -127,14 +127,15 @@ OpenAPI 文件放在其他目录，必须把该目录加入 `paths`，否则契�
 服务仓库的接入顺序由服务所有者控制。共享 workflow 的版本升级必须通过一
 个独立 Pull Request 完成，并同时检查 Generator 的 manifest 计划和服务自身
 的契约测试。不要在服务仓库中复制 `forge` 的 Go 代码或把多个服务
-合并成一个超级 SDK。
+合并成一个超级 SDK。每个服务发布自己的 `sdk/<language>` 包，Forge 只负责
+统一生成编排、漂移检查和发布元数据。
 
 内置后端映射如下。
 
 | contract | adapter | backend | command 模板 |
 | --- | --- | --- | --- |
 | `protobuf` | `protobuf` | `buf`、服务自有脚本 | Go 优先 `scripts/generate-sdk.sh`，无脚本时使用 `buf generate --path ${SOURCE} --template api/buf.gen.sdk.yaml`，其他语言使用受限的服务脚本 |
-| `openapi` | `openapi` | `openapi-generator`、服务自有脚本 | Go 使用 `openapi-generator-cli generate --input-spec ${SOURCE} --generator-name go`，其他语言使用 `node clients/typescript/tool/generate.mjs ${TARGET}` |
+| `openapi` | `openapi` | `openapi-generator`、服务自有脚本 | Go 使用 `openapi-generator-cli generate --input-spec ${SOURCE} --generator-name go`，其他语言使用 `node sdk/typescript/tool/generate.mjs ${TARGET}` |
 | `mixed` | `mixed` | 分契约执行 | Protobuf 与 OpenAPI 分别预检、生成并汇总到同一服务 staging 目录。两套 Go 产物分别位于 `go/` 与 `openapi-go/`，不共享输出目录，也不拼接未经审计的 shell 命令 |
 | `custom` | `custom` | service-owned `scripts/generate-sdk.sh` | 按每个 `${TARGET}` 调用服务脚本，并传递 `SDK_OUTPUT_DIR`、`SDK_TARGET`；缺少脚本时失败 |
 

@@ -13,28 +13,30 @@ import (
 )
 
 var (
-	allowedContracts  = map[string]bool{"protobuf": true, "openapi": true, "mixed": true, "custom": true}
-	allowedTransports = map[string]bool{"connect": true, "grpc": true, "rest": true, "websocket": true, "tcp": true}
-	allowedTargets    = map[string]bool{"go": true, "typescript": true, "swift": true, "kotlin": true}
-	allowedProtocols  = map[string]bool{"websocket": true, "tcp": true, "binary-frame": true}
+	allowedContracts      = map[string]bool{"protobuf": true, "openapi": true, "mixed": true, "custom": true}
+	allowedTransports     = map[string]bool{"connect": true, "grpc": true, "rest": true, "websocket": true, "tcp": true}
+	allowedTargets        = map[string]bool{"go": true, "typescript": true, "swift": true, "kotlin": true}
+	allowedSpecialTargets = map[string]bool{"react": true}
+	allowedProtocols      = map[string]bool{"websocket": true, "tcp": true, "binary-frame": true}
 )
 
 // Manifest describes the public contract and generated SDK targets for one service.
 // It intentionally contains policy only. Protobuf and transport generators remain
 // owned by Buf and their standard plugins.
 type Manifest struct {
-	Service       string   `yaml:"service" json:"service"`
-	Contract      string   `yaml:"contract" json:"contract"`
-	Source        *Source  `yaml:"source,omitempty" json:"source,omitempty"`
-	Sources       []Source `yaml:"sources,omitempty" json:"sources,omitempty"`
-	Protocol      string   `yaml:"protocol,omitempty" json:"protocol,omitempty"`
-	Transports    []string `yaml:"transports" json:"transports"`
-	Targets       []string `yaml:"targets" json:"targets"`
-	PublicMethods []string `yaml:"public_methods,omitempty" json:"public_methods,omitempty"`
-	Auth          *Auth    `yaml:"auth,omitempty" json:"auth,omitempty"`
-	REST          *REST    `yaml:"rest,omitempty" json:"rest,omitempty"`
-	Runtime       *Runtime `yaml:"runtime,omitempty" json:"runtime,omitempty"`
-	Package       *Package `yaml:"package,omitempty" json:"package,omitempty"`
+	Service        string   `yaml:"service" json:"service"`
+	Contract       string   `yaml:"contract" json:"contract"`
+	Source         *Source  `yaml:"source,omitempty" json:"source,omitempty"`
+	Sources        []Source `yaml:"sources,omitempty" json:"sources,omitempty"`
+	Protocol       string   `yaml:"protocol,omitempty" json:"protocol,omitempty"`
+	Transports     []string `yaml:"transports" json:"transports"`
+	Targets        []string `yaml:"targets" json:"targets"`
+	SpecialTargets []string `yaml:"special_targets,omitempty" json:"special_targets,omitempty"`
+	PublicMethods  []string `yaml:"public_methods,omitempty" json:"public_methods,omitempty"`
+	Auth           *Auth    `yaml:"auth,omitempty" json:"auth,omitempty"`
+	REST           *REST    `yaml:"rest,omitempty" json:"rest,omitempty"`
+	Runtime        *Runtime `yaml:"runtime,omitempty" json:"runtime,omitempty"`
+	Package        *Package `yaml:"package,omitempty" json:"package,omitempty"`
 }
 
 // Source identifies the contract input consumed by a backend adapter. It is
@@ -174,6 +176,14 @@ func Validate(manifest Manifest) error {
 	}
 	if err := validateUniqueAllowed("target", manifest.Targets, allowedTargets); err != nil {
 		return err
+	}
+	if err := validateUniqueAllowed("special target", manifest.SpecialTargets, allowedSpecialTargets); err != nil {
+		return err
+	}
+	for _, target := range manifest.SpecialTargets {
+		if contains(manifest.Targets, target) {
+			return fmt.Errorf("target %q must not be listed in both targets and special_targets", target)
+		}
 	}
 	if manifest.Contract == "openapi" {
 		for _, transport := range manifest.Transports {

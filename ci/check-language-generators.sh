@@ -54,9 +54,9 @@ check_generator() {
   file=$1
   test -f "$file" || fail "missing generator: $file"
   node --check "$file" >/dev/null
-  check_text "$file" "const clients = new URL('../../', import.meta.url)"
+  check_text "$file" "const serviceRoot = findServiceRoot(import.meta.url)"
   check_text "$file" "const outputRoot = process.env.SDK_OUTPUT_DIR"
-  check_text "$file" "const protos = new URL('../api/proto/', clients)"
+  check_text "$file" "const clients = new URL('clients/', serviceRoot)"
   check_text "$file" "new URL('rpc.json', clients)"
   check_text "$file" "new URL('runtime/' + file, import.meta.url)"
   check_text "$file" "const path = new URL(file, outputRoot)"
@@ -83,7 +83,7 @@ if test "$present" -eq 0; then
 fi
 test "$present" -eq 12 || fail "expected all 12 standard service repositories, found $present"
 for service in $services; do
-  file="$service_root/$service/clients/typescript/tool/generate.mjs"
+  file="$service_root/$service/sdk/typescript/tool/generate.mjs"
   check_generator "$file"
   cmp -s "$canonical" "$file" || fail "$file differs from $canonical"
 done

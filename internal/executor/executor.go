@@ -367,7 +367,7 @@ func commandsForOpenAPI(workdir, stage string, job generator.BackendJob, goOutpu
 	return commands, nil
 }
 
-const serviceGeneratorRelativePath = "clients/typescript/tool/generate.mjs"
+const serviceGeneratorRelativePath = "sdk/typescript/tool/generate.mjs"
 
 func serviceGeneratorPath() string {
 	return filepath.ToSlash(serviceGeneratorRelativePath)

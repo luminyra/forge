@@ -106,6 +106,15 @@
         ]
       }
     },
+    "special_targets": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "react"
+        ]
+      }
+    },
     "public_methods": {
       "type": "array",
       "uniqueItems": true,

@@ -201,7 +201,7 @@ func TestExecuteRejectsEmptyStagingOutput(t *testing.T) {
 
 func TestCommandsForOpenAPITargets(t *testing.T) {
 	workdir := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(workdir, "clients", "typescript", "tool"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(workdir, "sdk", "typescript", "tool"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(workdir, "clients"), 0o755); err != nil {
@@ -324,7 +324,7 @@ func TestCommandsForProtobufNonGoUseServiceGenerator(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(workdir, "api", "proto", "service.proto"), []byte("syntax = \"proto3\";"), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			if err := os.MkdirAll(filepath.Join(workdir, "clients", "typescript", "tool"), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Join(workdir, "sdk", "typescript", "tool"), 0o755); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.WriteFile(filepath.Join(workdir, serviceGeneratorRelativePath), []byte("// test generator\n"), 0o644); err != nil {
@@ -360,7 +360,7 @@ func TestCommandsForProtobufNonGoWithoutOwnedGeneratorFailsClearly(t *testing.T)
 	}
 	job := generator.BackendJob{Service: "bell", Contract: "protobuf", Source: &manifest.Source{Kind: "protobuf", Path: "api/proto"}, Targets: []string{"typescript"}}
 	_, err := commandsForJob(workdir, filepath.Join(workdir, "stage"), job)
-	if err == nil || !strings.Contains(err.Error(), "clients/typescript/tool/generate.mjs") {
+	if err == nil || !strings.Contains(err.Error(), "sdk/typescript/tool/generate.mjs") {
 		t.Fatalf("error = %v, want service generator guidance", err)
 	}
 }

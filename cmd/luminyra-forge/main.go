@@ -15,18 +15,19 @@ import (
 )
 
 type plan struct {
-	Service       string            `json:"service"`
-	Contract      string            `json:"contract"`
-	Source        *manifest.Source  `json:"source,omitempty"`
-	Sources       []manifest.Source `json:"sources,omitempty"`
-	Protocol      string            `json:"protocol,omitempty"`
-	Transports    []string          `json:"transports"`
-	Targets       []string          `json:"targets"`
-	PublicMethods []string          `json:"public_methods,omitempty"`
-	Auth          *manifest.Auth    `json:"auth,omitempty"`
-	REST          *manifest.REST    `json:"rest,omitempty"`
-	Runtime       *manifest.Runtime `json:"runtime,omitempty"`
-	Package       *manifest.Package `json:"package,omitempty"`
+	Service        string            `json:"service"`
+	Contract       string            `json:"contract"`
+	Source         *manifest.Source  `json:"source,omitempty"`
+	Sources        []manifest.Source `json:"sources,omitempty"`
+	Protocol       string            `json:"protocol,omitempty"`
+	Transports     []string          `json:"transports"`
+	Targets        []string          `json:"targets"`
+	SpecialTargets []string          `json:"special_targets,omitempty"`
+	PublicMethods  []string          `json:"public_methods,omitempty"`
+	Auth           *manifest.Auth    `json:"auth,omitempty"`
+	REST           *manifest.REST    `json:"rest,omitempty"`
+	Runtime        *manifest.Runtime `json:"runtime,omitempty"`
+	Package        *manifest.Package `json:"package,omitempty"`
 }
 
 func main() {
@@ -102,18 +103,19 @@ func writePlans(manifests []manifest.Manifest, jsonOutput bool) error {
 	plans := make([]plan, 0, len(manifests))
 	for _, item := range manifests {
 		plans = append(plans, plan{
-			Service:       item.Service,
-			Contract:      item.Contract,
-			Source:        item.Source,
-			Sources:       sortedSources(item.Sources),
-			Protocol:      item.Protocol,
-			Transports:    sortedCopy(item.Transports),
-			Targets:       sortedCopy(item.Targets),
-			PublicMethods: sortedCopy(item.PublicMethods),
-			Auth:          item.Auth,
-			REST:          item.REST,
-			Runtime:       item.Runtime,
-			Package:       item.Package,
+			Service:        item.Service,
+			Contract:       item.Contract,
+			Source:         item.Source,
+			Sources:        sortedSources(item.Sources),
+			Protocol:       item.Protocol,
+			Transports:     sortedCopy(item.Transports),
+			Targets:        sortedCopy(item.Targets),
+			SpecialTargets: sortedCopy(item.SpecialTargets),
+			PublicMethods:  sortedCopy(item.PublicMethods),
+			Auth:           item.Auth,
+			REST:           item.REST,
+			Runtime:        item.Runtime,
+			Package:        item.Package,
 		})
 	}
 	sort.Slice(plans, func(i, j int) bool { return plans[i].Service < plans[j].Service })
@@ -122,6 +124,9 @@ func writePlans(manifests []manifest.Manifest, jsonOutput bool) error {
 	}
 	for _, item := range plans {
 		fmt.Printf("%s contract=%s transports=%v targets=%v", item.Service, item.Contract, item.Transports, item.Targets)
+		if len(item.SpecialTargets) > 0 {
+			fmt.Printf(" special_targets=%v", item.SpecialTargets)
+		}
 		if item.Protocol != "" {
 			fmt.Printf(" protocol=%s", item.Protocol)
 		}

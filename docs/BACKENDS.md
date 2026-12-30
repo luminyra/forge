@@ -13,7 +13,7 @@ backend 目录集中约束。
 | 目标 | Protobuf | OpenAPI | Mixed | Custom |
 | --- | --- | --- | --- | --- |
 | Go | Buf 生成 Protobuf、gRPC、Connect | OpenAPI Generator | Protobuf 与 OpenAPI 组合 | 服务仓库的 `scripts/generate-sdk.sh` |
-| TypeScript | 服务仓库的 `clients/typescript/tool/generate.mjs` | 同一脚本的 OpenAPI 分支 | 同一脚本按 API 面生成 | 服务仓库的 `scripts/generate-sdk.sh` |
+| TypeScript | 服务仓库的 `sdk/typescript/tool/generate.mjs` | 同一脚本的 OpenAPI 分支 | 同一脚本按 API 面生成 | 服务仓库的 `scripts/generate-sdk.sh` |
 | Swift | 服务仓库脚本生成 | 同一脚本的 OpenAPI 分支 | 同一脚本按 API 面生成 | 服务仓库的 `scripts/generate-sdk.sh` |
 | Kotlin | 服务仓库脚本生成 | 同一脚本的 OpenAPI 分支 | 同一脚本按 API 面生成 | 服务仓库的 `scripts/generate-sdk.sh` |
 
@@ -25,15 +25,16 @@ TypeScript、Swift、Kotlin 当前沿用各服务已有的生成脚本和锁文�
 
 每个 backend 必须填写 `version_source`。Buf CLI 版本和配置 schema 分开记录在
 `tool-versions.yaml`，语言 runtime 版本由服务的 npm、SwiftPM 或 Gradle 锁文件
-管理。默认输出目录是 `generated/{service}/{target}`，服务脚本可以把生成结果
-投影到各自的发布目录，但不能写入另一个服务的目录。当前 executor 将一个服务的
-所有语言命令放进同一 staging 根目录，服务脚本决定 `typescript/`、`apple/` 和
-`android/` 等子目录。
+管理。默认输出目录是 `generated/{service}/{target}`，这是 Forge 的隔离 staging
+目录，不是服务仓库的发布目录。服务脚本必须把语言产物投影到当前服务的
+`sdk/<language>`，不能写入另一个服务的目录。当前 executor 将一个服务的所有语言
+命令放进同一 staging 根目录，标准服务最终应形成 `sdk/go`、`sdk/typescript`、
+`sdk/swift` 和 `sdk/kotlin`，特殊服务可以额外保留 `sdk/react` 或协议专用目录。
 
-`defaults.output_templates` 记录每种语言的目标目录。它是生成计划和审计的目录
-约定，服务脚本仍负责决定最终包的发布目录。`clients/typescript/tool/generate.mjs`
+`defaults.output_templates` 记录每种语言在 Forge staging 中的目标目录。它是生成
+计划和审计的目录约定，服务脚本仍负责决定最终包的发布目录。`sdk/typescript/tool/generate.mjs`
 是服务已有的多语言生成脚本，名称保留历史兼容性，并不表示只生成 TypeScript。
-对于 `mixed` 服务，Protobuf Go 产物使用 `go/`，OpenAPI Go 产物使用
+对于 `mixed` 服务，Forge staging 中的 Protobuf Go 产物使用 `go/`，OpenAPI Go 产物使用
 `openapi-go/`。两个契约面必须保持独立，后续发布流程需要明确各自的包名或合并规则。
 
 Parley 的 WebRTC、WebSocket 和媒体能力，以及 Pier 的 TCP、WebSocket binary-frame

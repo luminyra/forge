@@ -96,6 +96,32 @@ func TestBuildJobsCarriesSourceAndStableFields(t *testing.T) {
 	}
 }
 
+func TestBuildJobsDoesNotScheduleSpecialTargets(t *testing.T) {
+	item := manifest.Manifest{
+		Service:        "parley",
+		Contract:       "protobuf",
+		Protocol:       "websocket",
+		Transports:     []string{"grpc", "rest", "websocket"},
+		Targets:        []string{"go", "swift", "kotlin"},
+		SpecialTargets: []string{"react"},
+	}
+	jobs, err := BuildJobs([]manifest.Manifest{item}, Options{OutputDirectory: "generated"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(jobs) != 1 {
+		t.Fatalf("jobs = %d, want one", len(jobs))
+	}
+	if got := jobs[0].Targets; len(got) != 3 || got[0] != "go" || got[1] != "kotlin" || got[2] != "swift" {
+		t.Fatalf("targets = %v, want only standard targets", got)
+	}
+	for _, target := range jobs[0].Targets {
+		if target == "react" || target == "typescript" {
+			t.Fatalf("special target leaked into backend job: %q", target)
+		}
+	}
+}
+
 func TestBuildJobsCarriesAndSortsMultipleSources(t *testing.T) {
 	item := baseManifest("mixed")
 	item.Service = "mast"

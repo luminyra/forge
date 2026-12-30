@@ -37,7 +37,6 @@ murmur|protobuf|typescript
 parley|protobuf|go
 parley|protobuf|kotlin
 parley|protobuf|swift
-parley|protobuf|typescript
 pier|custom|go
 pier|custom|kotlin
 pier|custom|swift

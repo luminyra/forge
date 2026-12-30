@@ -10,9 +10,12 @@ transports:
   - websocket
 targets:
   - go
-  - typescript
   - swift
   - kotlin
+# React is a service-owned realtime SDK. It implements the TypeScript-facing
+# WebRTC/WebSocket runtime and is checked separately from the standard generator.
+special_targets:
+  - react
 public_methods:
   - BackendService/ControlGuest
   - BackendService/CreateInvitation

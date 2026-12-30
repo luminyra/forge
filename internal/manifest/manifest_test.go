@@ -55,6 +55,9 @@ func TestValidate(t *testing.T) {
 			m.REST = nil
 		}},
 		{name: "custom contract requires protocol", edit: func(m *Manifest) { m.Contract = "custom" }},
+		{name: "special target", edit: func(m *Manifest) { m.SpecialTargets = []string{"react"} }},
+		{name: "duplicate special target", edit: func(m *Manifest) { m.SpecialTargets = []string{"react", "react"} }},
+		{name: "special target overlaps standard target", edit: func(m *Manifest) { m.SpecialTargets = []string{"typescript"} }},
 		{name: "duplicate target", edit: func(m *Manifest) { m.Targets = append(m.Targets, "go") }},
 		{name: "rest config without transport", edit: func(m *Manifest) { m.Transports = []string{"connect"} }},
 		{name: "blank rest generator", edit: func(m *Manifest) { m.REST.Generator = "  " }},
@@ -109,7 +112,7 @@ func TestValidate(t *testing.T) {
 			manifest := validManifest()
 			test.edit(&manifest)
 			err := Validate(manifest)
-			valid := test.name == "valid" || test.name == "source metadata" || test.name == "websocket protocol" || test.name == "tcp protocol" || test.name == "websocket mixed with ordinary transports" || test.name == "runtime and package metadata" || test.name == "mixed contract" || test.name == "custom contract with protocol" || test.name == "binary-frame mixed with ordinary transports"
+			valid := test.name == "valid" || test.name == "source metadata" || test.name == "special target" || test.name == "websocket protocol" || test.name == "tcp protocol" || test.name == "websocket mixed with ordinary transports" || test.name == "runtime and package metadata" || test.name == "mixed contract" || test.name == "custom contract with protocol" || test.name == "binary-frame mixed with ordinary transports"
 			if valid && err != nil {
 				t.Fatalf("Validate() error = %v", err)
 			}
@@ -159,7 +162,7 @@ func TestSchemaMatchesManifestSurface(t *testing.T) {
 	if err := json.Unmarshal(data, &schema); err != nil {
 		t.Fatal(err)
 	}
-	for _, field := range []string{"service", "contract", "source", "sources", "protocol", "transports", "targets", "public_methods", "auth", "rest", "runtime", "package"} {
+	for _, field := range []string{"service", "contract", "source", "sources", "protocol", "transports", "targets", "special_targets", "public_methods", "auth", "rest", "runtime", "package"} {
 		if _, ok := schema.Properties[field]; !ok {
 			t.Errorf("schema missing %q property", field)
 		}

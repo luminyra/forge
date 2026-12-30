@@ -50,6 +50,27 @@ check_service() {
     return 1
   }
 
+  # Every manifest target and special target must have a service-owned SDK
+  # directory. The manifest is the source of truth, and special targets are
+  # checked independently because Forge does not execute their generators.
+  local target sdk_target
+  while IFS= read -r target; do
+    [[ -n "${target}" ]] || continue
+    sdk_target="${target}"
+    [[ -d "${service_directory}/sdk/${sdk_target}" ]] || {
+      printf 'missing SDK target for %s: sdk/%s (manifest target %s)\n' "${service}" "${sdk_target}" "${target}" >&2
+      return 1
+    }
+  done < <(awk '/^targets:/{in_targets=1; next} in_targets && /^[^[:space:]-]/{exit} in_targets && /^[[:space:]]+-[[:space:]]+/{print $2}' "${manifest_path}")
+
+  while IFS= read -r target; do
+    [[ -n "${target}" ]] || continue
+    [[ -d "${service_directory}/sdk/${target}" ]] || {
+      printf 'missing special SDK target for %s: sdk/%s\n' "${service}" "${target}" >&2
+      return 1
+    }
+  done < <(awk '/^special_targets:/{in_special=1; next} in_special && /^[^[:space:]-]/{exit} in_special && /^[[:space:]]+-[[:space:]]+/{print $2}' "${manifest_path}")
+
   # Source existence is checked by the generator when a service checkout is
   # available. This lightweight check keeps rollout independent of yq/python.
   while IFS= read -r source_path; do
