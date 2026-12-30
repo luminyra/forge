@@ -1,0 +1,35 @@
+# Copy this file to <service>/.github/workflows/forge.yml and replace
+# <forge-commit-sha> with the reviewed full commit SHA of the `luminyra/forge` repository.
+# Keep both the reusable workflow reference and forge-ref pinned. Do not use a moving branch in
+# production service repositories.
+name: Forge
+
+on:
+  pull_request:
+    paths:
+      - 'api/**'
+      - 'clients/**'
+      - 'sdk/**'
+      - '.github/workflows/forge.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'api/**'
+      - 'clients/**'
+      - 'sdk/**'
+      - '.github/workflows/forge.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  forge:
+    uses: luminyra/forge/.github/workflows/forge.yml@<forge-commit-sha>
+    with:
+      forge-ref: <forge-commit-sha>
+      # Use the repository's service name so the workflow checks its own
+      # public-method allowlist against the checked-in contract.
+      service: <service-name>
+    permissions:
+      contents: read

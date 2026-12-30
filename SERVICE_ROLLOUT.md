@@ -1,6 +1,6 @@
 # 14 个中台服务接入
 
-每个服务都维护自己的 SDK 包和契约源，中心 SDK Generator 只负责统一策略、生成计划和可复现的生成后端。
+每个服务都维护自己的 SDK 包和契约源，中心 Forge 只负责统一策略、生成计划和可复现的生成后端。
 
 | 服务 | 契约 | 传输 | 目标 SDK | 本地目录检查 |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ forge/ci/rollout-services.sh install --ref <immutable-commit-sha>
 forge/ci/rollout-services.sh install --ref <immutable-commit-sha> --dry-run
 ```
 
-安装命令会逐个检查契约源和 `sdk/` 目录，并把同一个完整 commit SHA 同时写入 reusable workflow 的 `uses` 引用和 `generator-ref` 输入，同时写入服务名 `service` 输入。这样每个调用方在自己的工作区中会执行 public-method drift 检查。安装命令覆盖 14 个服务的 `.github/workflows/sdk-generator.yml`。已有 Workflow 默认不会被覆盖，只有明确传入 `--force` 才会替换。
+安装命令会逐个检查契约源和 `sdk/` 目录，并把同一个完整 commit SHA 同时写入 reusable workflow 的 `uses` 引用和 `forge-ref` 输入，同时写入服务名 `service` 输入。这样每个调用方在自己的工作区中会执行 public-method drift 检查。安装命令覆盖 14 个服务的 `.github/workflows/forge.yml`。已有 Workflow 默认不会被覆盖，只有明确传入 `--force` 才会替换。
 
 在中心提交尚未发布时，不应把占位符或 `main` 写入服务仓库。这样可以避免 CI 看似接入但无法解析 reusable workflow。
 

@@ -6,7 +6,7 @@ set -eu
 # plus the generator repository, so a partial checkout is intentionally
 # reported as skipped instead of being treated as a missing contract.
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-workspace=${SDK_GENERATOR_WORKSPACE_ROOT:-$(CDPATH= cd -- "$root/.." && pwd)}
+workspace=${FORGE_WORKSPACE_ROOT:-$(CDPATH= cd -- "$root/.." && pwd)}
 
 services='atoll beacon bell berth coffer crate lark mast murmur parley pier till ward weir'
 expected=14

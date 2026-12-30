@@ -34,7 +34,7 @@ Protobuf 解析、序列化、RPC runtime 和 REST transcoding 由标准开源�
 
 ## 生成项目与服务项目的边界
 
-SDK Generator 项目拥有以下内容。
+Forge 项目拥有以下内容。
 
 - 服务 manifest、目标语言矩阵和生成器版本锁定
 - Buf、Connect、grpc-gateway、OpenAPI Generator 等工具的编排
@@ -97,24 +97,24 @@ GOWORK=off go run ./cmd/luminyra-forge generate \
 
 共享仓库只提供 reusable workflow，不会自动修改或触发 14 个服务仓库的
 CI。每个服务仓库应自行添加一个调用方 workflow，并把 reusable workflow
-引用和 `generator-ref` 同时固定到审核过的 40 位提交 SHA。可复制
-[`examples/sdk-generator-caller.yml.example`](examples/sdk-generator-caller.yml.example)
-作为起点，然后把 `<generator-commit-sha>` 替换成实际的 40 位提交 SHA。
+引用和 `forge-ref` 同时固定到审核过的 40 位提交 SHA。可复制
+[`examples/forge-caller.yml.example`](examples/forge-caller.yml.example)
+作为起点，然后把 `<forge-commit-sha>` 替换成实际的 40 位提交 SHA。
 
 ```yaml
 jobs:
-  sdk-generator:
-    uses: luminyra/forge/.github/workflows/sdk-generator.yml@<generator-commit-sha>
+  forge:
+    uses: luminyra/forge/.github/workflows/forge.yml@<forge-commit-sha>
     with:
-      generator-ref: <generator-commit-sha>
+      forge-ref: <forge-commit-sha>
       service: <service-name>
     permissions:
       contents: read
 ```
 
 调用方只需要给 `contents: read`。`service` 应填写当前服务仓库对应的服务名，
-共享 workflow 会检出调用方服务仓库，再以 sparse checkout 读取
-`luminyra/forge`，最后执行只读的 manifest、plan、服务自身
+共享 workflow 会检出调用方服务仓库，把固定版本的 `luminyra/forge` 检出到
+独立目录，并单独读取共享语言生成器，最后执行只读的 manifest、plan、服务自身
 public-method drift 和产物漂移检查。它不会写回服务仓库，也不会发布包或下载
 语言 SDK runtime。迁移期间如果调用方暂时没有填写 `service`，共享 workflow
 仍会执行全局 plan 检查，但会明确省略依赖服务工作区的服务级 drift 检查。

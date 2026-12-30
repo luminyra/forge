@@ -3,6 +3,7 @@ set -euo pipefail
 
 # This check is intentionally read-only. It validates the manifest model and
 # plan without invoking any language SDK generator or rewriting service output.
+# The language-generator check is read-only and skips standalone Forge checkouts.
 generator_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 manifest_dir="$generator_dir/manifests"
 schema="$generator_dir/schemas/manifest.schema.json"
@@ -33,6 +34,7 @@ PY
 "$generator_dir/ci/check-drift.sh"
 "$generator_dir/ci/probe-tools.sh"
 "$generator_dir/ci/check-source-paths.sh"
+"$generator_dir/ci/check-language-generators.sh"
 
 before_bell=""
 bell_generated="$PWD/api/gen/go"
@@ -92,7 +94,7 @@ fi
 # Public-method drift is enabled in the monorepo checkout. A per-service sparse
 # checkout may not contain all fourteen repositories, so it keeps the normal
 # plan check and leaves this opt-in command for the full workspace.
-if [[ "${SDK_GENERATOR_CHECK_DRIFT:-0}" == "1" ]]; then
+if [[ "${FORGE_CHECK_DRIFT:-0}" == "1" ]]; then
   (cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-forge check-drift \
-    -manifest-dir "$manifest_dir" -workspace-root "${SDK_GENERATOR_WORKSPACE_ROOT:-$generator_dir/..}")
+    -manifest-dir "$manifest_dir" -workspace-root "${FORGE_WORKSPACE_ROOT:-$generator_dir/..}")
 fi

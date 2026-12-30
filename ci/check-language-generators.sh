@@ -1,25 +1,41 @@
 #!/bin/sh
 set -eu
 
-# Read-only check for the shared TypeScript generator and its service copies.
-# This is intended for a full Luminyra workspace checkout. It does not invoke
-# the generator, install dependencies, or write any generated SDK artifacts.
+# Read-only check for the shared language generator and its service copies.
+# The check accepts a full Luminyra workspace, a .github checkout, or a
+# standalone Forge checkout. A standalone checkout has no canonical language
+# generator and is therefore reported as a deliberate skip.
 
 generator_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-workspace_root=${SDK_GENERATOR_WORKSPACE_ROOT:-$(CDPATH= cd -- "$generator_dir/../.." && pwd)}
-# The reusable workflow checks out the .github repository itself, while local
-# monorepo checks see .github below the workspace root. Resolve both layouts.
-if test -f "$generator_dir/../clients/generate.mjs"; then
+workspace_root=${FORGE_WORKSPACE_ROOT:-}
+clients_root=${FORGE_CLIENTS_ROOT:-}
+canonical=
+service_root=
+
+# FORGE_CLIENTS_ROOT is the explicit integration point for reusable workflows.
+# It must point at a directory containing generate.mjs.
+if test -n "$clients_root"; then
+  canonical="$clients_root/generate.mjs"
+  if test -n "$workspace_root"; then
+    service_root="$workspace_root"
+  fi
+# This layout is used when Forge is checked out below the .github repository.
+elif test -f "$generator_dir/../clients/generate.mjs"; then
   canonical="$generator_dir/../clients/generate.mjs"
   service_root=$(CDPATH= cd -- "$generator_dir/../../" && pwd)
-elif test -f "$workspace_root/.github/clients/generate.mjs"; then
+# This is the normal local Luminyra workspace layout.
+elif test -f "$generator_dir/../.github/clients/generate.mjs"; then
+  canonical="$generator_dir/../.github/clients/generate.mjs"
+  service_root=${workspace_root:-$(CDPATH= cd -- "$generator_dir/.." && pwd)}
+elif test -n "$workspace_root" && test -f "$workspace_root/.github/clients/generate.mjs"; then
   canonical="$workspace_root/.github/clients/generate.mjs"
   service_root="$workspace_root"
-else
-  echo "language generator check failed: missing canonical generator" >&2
-  exit 1
 fi
-services='atoll beacon bell berth coffer crate lark mast murmur till ward weir'
+
+if test -z "$canonical" || ! test -f "$canonical"; then
+  echo "language generator check skipped: canonical generator is not present in this Forge checkout"
+  exit 0
+fi
 
 fail() {
   echo "language generator check failed: $*" >&2
@@ -47,6 +63,16 @@ check_generator() {
 }
 
 check_generator "$canonical"
+
+# An explicit clients root validates only the canonical generator unless a
+# workspace root is supplied as well. This keeps reusable Forge CI independent
+# from the set of service repositories checked out by its caller.
+if test -z "$service_root"; then
+  echo "language generator check passed: canonical only (service repositories are not in this checkout)"
+  exit 0
+fi
+
+services='atoll beacon bell berth coffer crate lark mast murmur till ward weir'
 present=0
 for service in $services; do
   test -d "$service_root/$service" && present=$((present + 1))
