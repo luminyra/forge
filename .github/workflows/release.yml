@@ -47,4 +47,4 @@ jobs:
           go mod init example.com/forge-consumer
           go get "${MODULE_PATH}@${MODULE_VERSION}"
           go list -m "${MODULE_PATH}"
-          go list "${MODULE_PATH}/cmd/luminyra-sdkgen"
+          go list "${MODULE_PATH}/cmd/luminyra-forge"

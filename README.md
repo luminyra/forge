@@ -53,10 +53,10 @@ SDK Generator 项目拥有以下内容。
 ## 使用
 
 ```sh
-GOWORK=off go run ./cmd/luminyra-sdkgen -manifest-dir ./manifests
-GOWORK=off go run ./cmd/luminyra-sdkgen -manifest-dir ./manifests -json
-GOWORK=off go run ./cmd/luminyra-sdkgen generate -manifest-dir ./manifests -output-dir ./generated
-GOWORK=off go run ./cmd/luminyra-sdkgen generate -manifest-dir ./manifests -output-dir ./generated -json
+GOWORK=off go run ./cmd/luminyra-forge -manifest-dir ./manifests
+GOWORK=off go run ./cmd/luminyra-forge -manifest-dir ./manifests -json
+GOWORK=off go run ./cmd/luminyra-forge generate -manifest-dir ./manifests -output-dir ./generated
+GOWORK=off go run ./cmd/luminyra-forge generate -manifest-dir ./manifests -output-dir ./generated -json
 ```
 
 输出顺序按服务名排序，便于 CI 检查和生成结果比较。
@@ -72,10 +72,10 @@ backend catalog 中的 `configured` 只代表执行规则已经登记。工具�
 
 ```sh
 # 仅输出计划，不执行外部命令
-GOWORK=off go run ./cmd/luminyra-sdkgen generate -manifest-dir ./manifests -json
+GOWORK=off go run ./cmd/luminyra-forge generate -manifest-dir ./manifests -json
 
 # 在一个服务仓库中显式执行。契约路径相对 -workdir
-GOWORK=off go run ./cmd/luminyra-sdkgen generate \
+GOWORK=off go run ./cmd/luminyra-forge generate \
   -manifest-dir /path/to/forge/manifests \
   -work-dir /path/to/bell \
   -output-dir generated-sdk \
@@ -83,7 +83,7 @@ GOWORK=off go run ./cmd/luminyra-sdkgen generate \
 
 # 在包含多个服务仓库的工作区执行。每个服务命令都在
 # /path/to/luminyra/<service> 中运行，输出集中写入工作区的 generated-sdk。
-GOWORK=off go run ./cmd/luminyra-sdkgen generate \
+GOWORK=off go run ./cmd/luminyra-forge generate \
   -manifest-dir /path/to/forge/manifests \
   -workspace-root /path/to/luminyra \
   -output-dir generated-sdk \
@@ -192,7 +192,7 @@ targets: [go, typescript]
 在包含中台服务目录的工作区执行只读漂移检查：
 
 ```sh
-GOWORK=off go run ./cmd/luminyra-sdkgen check-drift \
+GOWORK=off go run ./cmd/luminyra-forge check-drift \
   -manifest-dir ./manifests \
   -workspace-root /path/to/luminyra
 ```

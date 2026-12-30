@@ -47,8 +47,8 @@ plan_two="$(mktemp)"
 trap 'rm -f "$plan_one" "$plan_two"; [[ -z "${before_bell:-}" ]] || rm -f "$before_bell"' EXIT
 
 (cd "$generator_dir" && GOWORK=off go test ./...)
-(cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-sdkgen -manifest-dir "$manifest_dir" -json > "$plan_one")
-(cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-sdkgen -manifest-dir "$manifest_dir" -json > "$plan_two")
+(cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-forge -manifest-dir "$manifest_dir" -json > "$plan_one")
+(cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-forge -manifest-dir "$manifest_dir" -json > "$plan_two")
 cmp -s "$plan_one" "$plan_two" || {
   echo "::error::SDK generation plan is not deterministic" >&2
   diff -u "$plan_one" "$plan_two" >&2 || true
@@ -93,6 +93,6 @@ fi
 # checkout may not contain all fourteen repositories, so it keeps the normal
 # plan check and leaves this opt-in command for the full workspace.
 if [[ "${SDK_GENERATOR_CHECK_DRIFT:-0}" == "1" ]]; then
-  (cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-sdkgen check-drift \
+  (cd "$generator_dir" && GOWORK=off go run ./cmd/luminyra-forge check-drift \
     -manifest-dir "$manifest_dir" -workspace-root "${SDK_GENERATOR_WORKSPACE_ROOT:-$generator_dir/..}")
 fi

@@ -45,7 +45,7 @@ func run(args []string) error {
 			args = args[1:]
 		}
 	}
-	flags := flag.NewFlagSet("luminyra-sdkgen", flag.ContinueOnError)
+	flags := flag.NewFlagSet("luminyra-forge", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
 	manifestDir := flags.String("manifest-dir", "manifests", "directory containing service manifests")
 	jsonOutput := flags.Bool("json", false, "write the result as JSON")
