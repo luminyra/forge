@@ -21,13 +21,13 @@
 
 ## 接入方式
 
-先在 `luminyra/sdk-generator` 仓库发布包含 Generator 和 reusable workflow 的提交或版本标签，再执行：
+先在 `luminyra/forge` 仓库发布包含 Generator 和 reusable workflow 的提交或版本标签，再执行：
 
 ```sh
-sdk-generator/ci/rollout-services.sh check
-sdk-generator/ci/rollout-services.sh install --ref <immutable-commit-sha>
+forge/ci/rollout-services.sh check
+forge/ci/rollout-services.sh install --ref <immutable-commit-sha>
 # 只生成并审阅 14 个模板，不修改服务仓库
-sdk-generator/ci/rollout-services.sh install --ref <immutable-commit-sha> --dry-run
+forge/ci/rollout-services.sh install --ref <immutable-commit-sha> --dry-run
 ```
 
 安装命令会逐个检查契约源和 `sdk/` 目录，并把同一个完整 commit SHA 同时写入 reusable workflow 的 `uses` 引用和 `generator-ref` 输入，同时写入服务名 `service` 输入。这样每个调用方在自己的工作区中会执行 public-method drift 检查。安装命令覆盖 14 个服务的 `.github/workflows/sdk-generator.yml`。已有 Workflow 默认不会被覆盖，只有明确传入 `--force` 才会替换。

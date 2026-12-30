@@ -3,7 +3,7 @@ package generator
 import (
 	"testing"
 
-	"github.com/luminyra/sdk-generator/internal/manifest"
+	"github.com/luminyra/forge/internal/manifest"
 )
 
 func baseManifest(contract string) manifest.Manifest {

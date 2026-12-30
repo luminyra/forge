@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/luminyra/sdk-generator/internal/manifest"
+	"github.com/luminyra/forge/internal/manifest"
 )
 
 func main() {

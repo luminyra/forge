@@ -1,4 +1,4 @@
-module github.com/luminyra/sdk-generator
+module github.com/luminyra/forge
 
 go 1.27
 

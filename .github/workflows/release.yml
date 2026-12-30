@@ -44,7 +44,7 @@ jobs:
           consumer="$(mktemp -d)"
           trap 'rm -rf "${consumer}"' EXIT
           cd "${consumer}"
-          go mod init example.com/sdk-generator-consumer
+          go mod init example.com/forge-consumer
           go get "${MODULE_PATH}@${MODULE_VERSION}"
           go list -m "${MODULE_PATH}"
           go list "${MODULE_PATH}/cmd/luminyra-sdkgen"

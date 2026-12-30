@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/luminyra/sdk-generator/internal/manifest"
+	"github.com/luminyra/forge/internal/manifest"
 )
 
 // BackendJob is a deterministic description of one backend generation job.

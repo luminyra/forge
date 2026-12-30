@@ -1,8 +1,8 @@
-# Luminyra SDK Generator
+# Luminyra Forge
 
-`sdk-generator` 是 SDK 生成编排器。它把每个服务的契约来源、传输方式和语言目标写进 manifest，再交给 Buf、Protobuf plugins、Connect、grpc-gateway 或 OpenAPI Generator 完成实际代码生成。
+`forge` 是统一契约与 SDK 生成编排器。它把每个服务的契约来源、传输方式和语言目标写进 manifest，再交给 Buf、Protobuf plugins、Connect、grpc-gateway 或 OpenAPI Generator 完成实际代码生成。
 
-这是一个独立的 Go module。中台服务只维护自己的契约和服务声明，SDK Generator 负责跨服务的生成规则、目标语言适配、版本发布和一致性检查。这是独立仓库 `luminyra/sdk-generator`。中台服务只维护自己的契约和服务声明，不需要把生成逻辑复制回各个中台服务。
+这是一个独立的 Go module。中台服务只维护自己的契约和服务声明，Forge 负责跨服务的生成规则、目标语言适配、版本发布和一致性检查。这是独立仓库 `luminyra/forge`。中台服务只维护自己的契约和服务声明，不需要把生成逻辑复制回各个中台服务。
 
 ## 设计边界
 
@@ -76,7 +76,7 @@ GOWORK=off go run ./cmd/luminyra-sdkgen generate -manifest-dir ./manifests -json
 
 # 在一个服务仓库中显式执行。契约路径相对 -workdir
 GOWORK=off go run ./cmd/luminyra-sdkgen generate \
-  -manifest-dir /path/to/sdk-generator/manifests \
+  -manifest-dir /path/to/forge/manifests \
   -work-dir /path/to/bell \
   -output-dir generated-sdk \
   -execute
@@ -84,7 +84,7 @@ GOWORK=off go run ./cmd/luminyra-sdkgen generate \
 # 在包含多个服务仓库的工作区执行。每个服务命令都在
 # /path/to/luminyra/<service> 中运行，输出集中写入工作区的 generated-sdk。
 GOWORK=off go run ./cmd/luminyra-sdkgen generate \
-  -manifest-dir /path/to/sdk-generator/manifests \
+  -manifest-dir /path/to/forge/manifests \
   -workspace-root /path/to/luminyra \
   -output-dir generated-sdk \
   -execute
@@ -104,7 +104,7 @@ CI。每个服务仓库应自行添加一个调用方 workflow，并把 reusable
 ```yaml
 jobs:
   sdk-generator:
-    uses: luminyra/sdk-generator/.github/workflows/sdk-generator.yml@<generator-commit-sha>
+    uses: luminyra/forge/.github/workflows/sdk-generator.yml@<generator-commit-sha>
     with:
       generator-ref: <generator-commit-sha>
       service: <service-name>
@@ -114,7 +114,7 @@ jobs:
 
 调用方只需要给 `contents: read`。`service` 应填写当前服务仓库对应的服务名，
 共享 workflow 会检出调用方服务仓库，再以 sparse checkout 读取
-`luminyra/sdk-generator`，最后执行只读的 manifest、plan、服务自身
+`luminyra/forge`，最后执行只读的 manifest、plan、服务自身
 public-method drift 和产物漂移检查。它不会写回服务仓库，也不会发布包或下载
 语言 SDK runtime。迁移期间如果调用方暂时没有填写 `service`，共享 workflow
 仍会执行全局 plan 检查，但会明确省略依赖服务工作区的服务级 drift 检查。
@@ -126,7 +126,7 @@ OpenAPI 文件放在其他目录，必须把该目录加入 `paths`，否则契�
 
 服务仓库的接入顺序由服务所有者控制。共享 workflow 的版本升级必须通过一
 个独立 Pull Request 完成，并同时检查 Generator 的 manifest 计划和服务自身
-的契约测试。不要在服务仓库中复制 `sdk-generator` 的 Go 代码或把多个服务
+的契约测试。不要在服务仓库中复制 `forge` 的 Go 代码或把多个服务
 合并成一个超级 SDK。
 
 内置后端映射如下。

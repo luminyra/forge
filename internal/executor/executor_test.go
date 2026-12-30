@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/luminyra/sdk-generator/internal/generator"
-	"github.com/luminyra/sdk-generator/internal/manifest"
+	"github.com/luminyra/forge/internal/generator"
+	"github.com/luminyra/forge/internal/manifest"
 )
 
 type recordingRunner struct {

@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/luminyra/sdk-generator/internal/generator"
-	"github.com/luminyra/sdk-generator/internal/manifest"
+	"github.com/luminyra/forge/internal/generator"
+	"github.com/luminyra/forge/internal/manifest"
 )
 
 // CommandRunner is the narrow boundary around external generators.
@@ -90,7 +90,7 @@ func Execute(ctx context.Context, jobs []generator.BackendJob, options Options) 
 	if err := os.MkdirAll(stageParent, 0o755); err != nil {
 		return nil, fmt.Errorf("create output parent: %w", err)
 	}
-	stage, err := os.MkdirTemp(stageParent, ".sdk-generator-")
+	stage, err := os.MkdirTemp(stageParent, ".forge-")
 	if err != nil {
 		return nil, fmt.Errorf("create staging directory: %w", err)
 	}

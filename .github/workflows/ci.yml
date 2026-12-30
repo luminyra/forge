@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sdk-generator-ci-${{ github.ref }}
+  group: forge-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

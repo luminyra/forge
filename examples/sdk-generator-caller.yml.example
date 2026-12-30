@@ -1,5 +1,5 @@
 # Copy this file to <service>/.github/workflows/sdk-generator.yml and replace
-# <generator-commit-sha> with the reviewed full commit SHA of the `luminyra/sdk-generator` repository.
+# <generator-commit-sha> with the reviewed full commit SHA of the `luminyra/forge` repository.
 # Keep both the reusable workflow reference and generator-ref pinned. Do not use a moving branch in
 # production service repositories.
 name: SDK Generator
@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   sdk-generator:
-    uses: luminyra/sdk-generator/.github/workflows/sdk-generator.yml@<generator-commit-sha>
+    uses: luminyra/forge/.github/workflows/sdk-generator.yml@<generator-commit-sha>
     with:
       generator-ref: <generator-commit-sha>
       # Use the repository's service name so the workflow checks its own
