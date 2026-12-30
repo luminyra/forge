@@ -5,7 +5,7 @@ sources:
   - kind: protobuf
     path: api/proto/mast/v1
   - kind: openapi
-    path: clients/openapi.json
+    path: sdk/contract/openapi.json
 transports:
   - connect
   - grpc

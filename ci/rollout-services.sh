@@ -94,14 +94,14 @@ on:
   pull_request:
     paths:
       - 'api/**'
-      - 'clients/**'
+      - 'sdk/contract/**'
       - 'sdk/**'
       - '.github/workflows/forge.yml'
   push:
     branches: [main]
     paths:
       - 'api/**'
-      - 'clients/**'
+      - 'sdk/contract/**'
       - 'sdk/**'
       - '.github/workflows/forge.yml'
 

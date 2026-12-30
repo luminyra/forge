@@ -10,7 +10,7 @@ import (
 )
 
 // CheckRPCDrift compares namespaced public_methods in manifests with the
-// service-owned clients/rpc.json allowlist or OpenAPI operationIds. It is
+// service-owned sdk/contract/rpc.json allowlist or OpenAPI operationIds. It is
 // intentionally read-only and returns a single actionable error on drift.
 func CheckRPCDrift(manifests []Manifest, workspaceRoot string) error {
 	for _, item := range manifests {
@@ -31,11 +31,11 @@ func CheckRPCDrift(manifests []Manifest, workspaceRoot string) error {
 
 // DiscoverPublicMethods reads the service-owned compatibility source and
 // returns service/operation names in stable order. Protobuf services use
-// clients/rpc.json, while OpenAPI services use the operationId field.
+// sdk/contract/rpc.json, while OpenAPI services use the operationId field.
 func DiscoverPublicMethods(item Manifest, workspaceRoot string) ([]string, error) {
 	// OpenAPI-first services and mixed services without a public RPC allowlist
 	// derive their methods from operationId. Mixed services may still provide a
-	// clients/rpc.json file for a separate control-plane allowlist.
+	// sdk/contract/rpc.json file for a separate control-plane allowlist.
 	if item.Contract == "openapi" {
 		path, ok := sourcePath(item, "openapi")
 		if !ok {
@@ -43,7 +43,7 @@ func DiscoverPublicMethods(item Manifest, workspaceRoot string) ([]string, error
 		}
 		return discoverOpenAPIMethods(filepath.Join(workspaceRoot, item.Service, path))
 	}
-	rpcPath := filepath.Join(workspaceRoot, item.Service, "clients", "rpc.json")
+	rpcPath := filepath.Join(workspaceRoot, item.Service, "sdk", "contract", "rpc.json")
 	data, err := os.ReadFile(rpcPath)
 	if err != nil {
 		if item.Contract == "mixed" {

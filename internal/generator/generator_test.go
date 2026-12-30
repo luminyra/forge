@@ -126,7 +126,7 @@ func TestBuildJobsCarriesAndSortsMultipleSources(t *testing.T) {
 	item := baseManifest("mixed")
 	item.Service = "mast"
 	item.Sources = []manifest.Source{
-		{Kind: "openapi", Path: "clients/openapi.json"},
+		{Kind: "openapi", Path: "sdk/contract/openapi.json"},
 		{Kind: "protobuf", Path: "api/proto/mast/v1"},
 	}
 	jJobs, err := BuildJobs([]manifest.Manifest{item}, Options{OutputDirectory: "sdk"})
@@ -140,7 +140,7 @@ func TestBuildJobsCarriesAndSortsMultipleSources(t *testing.T) {
 	if job.Source == nil || job.Source.Kind != "openapi" {
 		t.Fatalf("primary source = %#v, want first sorted source", job.Source)
 	}
-	if job.Input != "clients/openapi.json,api/proto/mast/v1" {
+	if job.Input != "sdk/contract/openapi.json,api/proto/mast/v1" {
 		t.Fatalf("input = %q, want comma-delimited stable paths", job.Input)
 	}
 }
@@ -150,7 +150,7 @@ func TestBuildJobsPreservesLegacySourceAlongsideSources(t *testing.T) {
 	item.Service = "mast"
 	item.Source = &manifest.Source{Kind: "protobuf", Path: "api/proto/mast/v1"}
 	item.Sources = []manifest.Source{
-		{Kind: "openapi", Path: "clients/openapi.json"},
+		{Kind: "openapi", Path: "sdk/contract/openapi.json"},
 		{Kind: "protobuf", Path: "api/proto/mast/v1"},
 	}
 	jJobs, err := BuildJobs([]manifest.Manifest{item}, Options{})
@@ -164,7 +164,7 @@ func TestBuildJobsPreservesLegacySourceAlongsideSources(t *testing.T) {
 	if len(job.Sources) != 2 || job.Sources[0].Kind != "openapi" || job.Sources[1].Kind != "protobuf" {
 		t.Fatalf("sources = %#v, want sorted complete source set", job.Sources)
 	}
-	if job.Input != "clients/openapi.json,api/proto/mast/v1" {
+	if job.Input != "sdk/contract/openapi.json,api/proto/mast/v1" {
 		t.Fatalf("input = %q, want all source paths", job.Input)
 	}
 }

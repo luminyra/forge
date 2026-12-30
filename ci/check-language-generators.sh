@@ -8,27 +8,27 @@ set -eu
 
 generator_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 workspace_root=${FORGE_WORKSPACE_ROOT:-}
-clients_root=${FORGE_CLIENTS_ROOT:-}
+sdk_root=${FORGE_SDK_ROOT:-}
 canonical=
 service_root=
 
-# FORGE_CLIENTS_ROOT is the explicit integration point for reusable workflows.
+# FORGE_SDK_ROOT is the explicit integration point for reusable workflows.
 # It must point at a directory containing generate.mjs.
-if test -n "$clients_root"; then
-  canonical="$clients_root/generate.mjs"
+if test -n "$sdk_root"; then
+  canonical="$sdk_root/generate.mjs"
   if test -n "$workspace_root"; then
     service_root="$workspace_root"
   fi
 # This layout is used when Forge is checked out below the .github repository.
-elif test -f "$generator_dir/../clients/generate.mjs"; then
-  canonical="$generator_dir/../clients/generate.mjs"
+elif test -f "$generator_dir/../sdk/generate.mjs"; then
+  canonical="$generator_dir/../sdk/generate.mjs"
   service_root=$(CDPATH= cd -- "$generator_dir/../../" && pwd)
 # This is the normal local Luminyra workspace layout.
-elif test -f "$generator_dir/../.github/clients/generate.mjs"; then
-  canonical="$generator_dir/../.github/clients/generate.mjs"
+elif test -f "$generator_dir/../.github/sdk/generate.mjs"; then
+  canonical="$generator_dir/../.github/sdk/generate.mjs"
   service_root=${workspace_root:-$(CDPATH= cd -- "$generator_dir/.." && pwd)}
-elif test -n "$workspace_root" && test -f "$workspace_root/.github/clients/generate.mjs"; then
-  canonical="$workspace_root/.github/clients/generate.mjs"
+elif test -n "$workspace_root" && test -f "$workspace_root/.github/sdk/generate.mjs"; then
+  canonical="$workspace_root/.github/sdk/generate.mjs"
   service_root="$workspace_root"
 fi
 
@@ -56,15 +56,15 @@ check_generator() {
   node --check "$file" >/dev/null
   check_text "$file" "const serviceRoot = findServiceRoot(import.meta.url)"
   check_text "$file" "const outputRoot = process.env.SDK_OUTPUT_DIR"
-  check_text "$file" "const clients = new URL('clients/', serviceRoot)"
-  check_text "$file" "new URL('rpc.json', clients)"
+  check_text "$file" "const contract = new URL('sdk/contract/', serviceRoot)"
+  check_text "$file" "new URL('rpc.json', contract)"
   check_text "$file" "new URL('runtime/' + file, import.meta.url)"
   check_text "$file" "const path = new URL(file, outputRoot)"
 }
 
 check_generator "$canonical"
 
-# An explicit clients root validates only the canonical generator unless a
+# An explicit SDK root validates only the canonical generator unless a
 # workspace root is supplied as well. This keeps reusable Forge CI independent
 # from the set of service repositories checked out by its caller.
 if test -z "$service_root"; then

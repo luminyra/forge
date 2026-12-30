@@ -160,7 +160,7 @@ sources:
   - kind: protobuf
     path: api/proto/mast/v1
   - kind: openapi
-    path: clients/openapi.json
+    path: sdk/contract/openapi.json
 transports: [connect, grpc, rest]
 targets: [go, typescript]
 ```
@@ -187,7 +187,7 @@ targets: [go, typescript]
 
 `public_methods` 使用 `服务/操作` 形式，例如 `InboxService/ListInbox` 或
 `rest/listOffers`。这样同名 RPC 不会在不同服务之间碰撞，也不会把后台服务
-方法隐式暴露给 SDK。Protobuf 服务的来源是服务仓库的 `clients/rpc.json`，其
+方法隐式暴露给 SDK。Protobuf 服务的来源是服务仓库的 `sdk/contract/rpc.json`，其
 它服务的 REST 方法来源是 OpenAPI 的 `operationId`。
 
 在包含中台服务目录的工作区执行只读漂移检查：

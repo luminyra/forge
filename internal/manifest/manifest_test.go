@@ -127,7 +127,7 @@ func TestValidateMixedSources(t *testing.T) {
 	item := Manifest{
 		Service:    "mast",
 		Contract:   "mixed",
-		Sources:    []Source{{Kind: "openapi", Path: "clients/openapi.json"}, {Kind: "protobuf", Path: "api/proto/mast/v1"}},
+		Sources:    []Source{{Kind: "openapi", Path: "sdk/contract/openapi.json"}, {Kind: "protobuf", Path: "api/proto/mast/v1"}},
 		Transports: []string{"connect", "grpc", "rest"},
 		Targets:    []string{"go"},
 	}
@@ -145,7 +145,7 @@ func TestValidateMixedSources(t *testing.T) {
 		t.Fatal("Validate(mixed with one source) error = nil")
 	}
 
-	item.Sources = []Source{{Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "openapi", Path: "clients/openapi.json"}}
+	item.Sources = []Source{{Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "openapi", Path: "sdk/contract/openapi.json"}}
 	if err := Validate(item); err == nil {
 		t.Fatal("Validate(mixed duplicate sources) error = nil")
 	}
@@ -256,7 +256,7 @@ func TestValidateNamespacedPublicMethod(t *testing.T) {
 
 func TestDiscoverPublicMethodsFromRPC(t *testing.T) {
 	root := t.TempDir()
-	serviceDir := filepath.Join(root, "bell", "clients")
+	serviceDir := filepath.Join(root, "bell", "sdk", "contract")
 	if err := os.MkdirAll(serviceDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -277,7 +277,7 @@ func TestDiscoverPublicMethodsFromRPC(t *testing.T) {
 
 func TestCheckRPCDrift(t *testing.T) {
 	root := t.TempDir()
-	serviceDir := filepath.Join(root, "bell", "clients")
+	serviceDir := filepath.Join(root, "bell", "sdk", "contract")
 	if err := os.MkdirAll(serviceDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -297,7 +297,7 @@ func TestCheckRPCDrift(t *testing.T) {
 
 func TestDiscoverOpenAPIMethods(t *testing.T) {
 	root := t.TempDir()
-	serviceDir := filepath.Join(root, "atoll", "clients")
+	serviceDir := filepath.Join(root, "atoll", "sdk", "contract")
 	if err := os.MkdirAll(serviceDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestDiscoverOpenAPIMethods(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(serviceDir, "openapi.json"), []byte(data), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	item := Manifest{Service: "atoll", Contract: "openapi", Source: &Source{Kind: "openapi", Path: "clients/openapi.json"}}
+	item := Manifest{Service: "atoll", Contract: "openapi", Source: &Source{Kind: "openapi", Path: "sdk/contract/openapi.json"}}
 	methods, err := DiscoverPublicMethods(item, root)
 	if err != nil {
 		t.Fatal(err)
@@ -318,7 +318,7 @@ func TestDiscoverOpenAPIMethods(t *testing.T) {
 
 func TestDiscoverPublicMethodsFromMixedOpenAPI(t *testing.T) {
 	root := t.TempDir()
-	serviceDir := filepath.Join(root, "mast", "clients")
+	serviceDir := filepath.Join(root, "mast", "sdk", "contract")
 	if err := os.MkdirAll(serviceDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -326,7 +326,7 @@ func TestDiscoverPublicMethodsFromMixedOpenAPI(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(serviceDir, "openapi.json"), []byte(data), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	item := Manifest{Service: "mast", Contract: "mixed", Sources: []Source{{Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "openapi", Path: "clients/openapi.json"}}}
+	item := Manifest{Service: "mast", Contract: "mixed", Sources: []Source{{Kind: "protobuf", Path: "api/proto/mast/v1"}, {Kind: "openapi", Path: "sdk/contract/openapi.json"}}}
 	methods, err := DiscoverPublicMethods(item, root)
 	if err != nil {
 		t.Fatal(err)

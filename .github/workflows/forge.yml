@@ -43,7 +43,7 @@ jobs:
         with:
           repository: luminyra/.github
           path: .forge-shared
-          sparse-checkout: clients
+          sparse-checkout: sdk
           persist-credentials: false
 
       - name: Set up Go
@@ -57,7 +57,7 @@ jobs:
       - name: Run Forge checks
         env:
           GOWORK: off
-          FORGE_CLIENTS_ROOT: ${{ github.workspace }}/.forge-shared/clients
+          FORGE_SDK_ROOT: ${{ github.workspace }}/.forge-shared/sdk
         run: bash .forge/ci/check.sh
 
       - name: Check service contract drift

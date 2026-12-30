@@ -2,7 +2,7 @@ service: coffer
 contract: openapi
 source:
   kind: openapi
-  path: clients/openapi.json
+  path: sdk/contract/openapi.json
 transports:
   - rest
 targets:

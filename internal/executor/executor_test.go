@@ -204,16 +204,16 @@ func TestCommandsForOpenAPITargets(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(workdir, "sdk", "typescript", "tool"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(workdir, "clients"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(workdir, "sdk", "contract"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(workdir, "clients", "openapi.json"), []byte("{}"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(workdir, "sdk", "contract", "openapi.json"), []byte("{}"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(workdir, serviceGeneratorRelativePath), []byte("// test generator\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	job := generator.BackendJob{Service: "atoll", Contract: "openapi", Sources: []manifest.Source{{Kind: "openapi", Path: "clients/openapi.json"}}, Targets: []string{"kotlin", "go", "typescript", "swift"}}
+	job := generator.BackendJob{Service: "atoll", Contract: "openapi", Sources: []manifest.Source{{Kind: "openapi", Path: "sdk/contract/openapi.json"}}, Targets: []string{"kotlin", "go", "typescript", "swift"}}
 	commands, err := commandsForJob(workdir, filepath.Join(workdir, "stage"), job)
 	if err != nil {
 		t.Fatal(err)
@@ -247,10 +247,10 @@ func TestCommandsForMixedKeepOpenAPIGoSeparateFromProtobufGo(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(workdir, "scripts", "generate-sdk.sh"), []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(workdir, "clients"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(workdir, "sdk", "contract"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(workdir, "clients", "openapi.json"), []byte("{}"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(workdir, "sdk", "contract", "openapi.json"), []byte("{}"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	job := generator.BackendJob{
@@ -258,7 +258,7 @@ func TestCommandsForMixedKeepOpenAPIGoSeparateFromProtobufGo(t *testing.T) {
 		Contract: "mixed",
 		Sources: []manifest.Source{
 			{Kind: "protobuf", Path: "api/proto"},
-			{Kind: "openapi", Path: "clients/openapi.json"},
+			{Kind: "openapi", Path: "sdk/contract/openapi.json"},
 		},
 		Targets: []string{"go"},
 	}
