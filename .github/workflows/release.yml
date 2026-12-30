@@ -1,0 +1,50 @@
+name: Release verification
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to verify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: true
+          cache-dependency-path: '{go.mod,go.sum}'
+      - name: Run repository checks
+        env:
+          GOWORK: off
+        run: bash ./ci/check.sh
+      - name: Verify consumer installation
+        env:
+          GOWORK: off
+          MODULE_VERSION: ${{ inputs.ref || github.ref_name }}
+          MODULE_PATH: github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          consumer="$(mktemp -d)"
+          trap 'rm -rf "${consumer}"' EXIT
+          cd "${consumer}"
+          go mod init example.com/sdk-generator-consumer
+          go get "${MODULE_PATH}@${MODULE_VERSION}"
+          go list -m "${MODULE_PATH}"
+          go list "${MODULE_PATH}/cmd/luminyra-sdkgen"
