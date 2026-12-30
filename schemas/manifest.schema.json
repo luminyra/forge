@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://luminyra.dev/schemas/sdk-manifest.schema.json",
+  "title": "Luminyra SDK manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "service",
+    "contract",
+    "transports",
+    "targets"
+  ],
+  "properties": {
+    "service": {
+      "type": "string",
+      "pattern": "^[^\\s/\\\\]+$"
+    },
+    "contract": {
+      "enum": [
+        "protobuf",
+        "openapi",
+        "mixed",
+        "custom"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "protobuf",
+            "openapi",
+            "mixed",
+            "custom"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "protobuf",
+              "openapi",
+              "mixed",
+              "custom"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^[^\\s]+$"
+          }
+        }
+      }
+    },
+    "protocol": {
+      "enum": [
+        "websocket",
+        "tcp",
+        "binary-frame"
+      ]
+    },
+    "transports": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "connect",
+          "grpc",
+          "rest",
+          "websocket",
+          "tcp"
+        ]
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "go",
+          "typescript",
+          "swift",
+          "kotlin"
+        ]
+      }
+    },
+    "public_methods": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^\\s/]+/[^\\s/]+$"
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "app_id_header": {
+          "type": "string"
+        }
+      }
+    },
+    "rest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generator"
+      ],
+      "properties": {
+        "generator": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "openapi": {
+          "type": "string"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        },
+        "registry": {
+          "type": "string",
+          "pattern": "^[^\\s]+$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "contract": {
+            "const": "openapi"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "const": [
+              "rest"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "rest"
+        ]
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "contains": {
+              "const": "rest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "sources"
+        ],
+        "properties": {
+          "contract": {
+            "const": "protobuf"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "const": "protobuf"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "sources"
+        ],
+        "properties": {
+          "contract": {
+            "const": "openapi"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "const": "openapi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "sources"
+        ],
+        "properties": {
+          "contract": {
+            "const": "custom"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "const": "custom"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "sources"
+        ],
+        "properties": {
+          "contract": {
+            "const": "mixed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "minItems": 2,
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "protobuf"
+                }
+              }
+            },
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "openapi"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "source"
+        ],
+        "properties": {
+          "contract": {
+            "const": "protobuf"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "const": "protobuf"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "source"
+        ],
+        "properties": {
+          "contract": {
+            "const": "openapi"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "const": "openapi"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "source"
+        ],
+        "properties": {
+          "contract": {
+            "const": "custom"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "const": "custom"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "contract",
+          "source"
+        ],
+        "properties": {
+          "contract": {
+            "const": "mixed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "protobuf",
+                  "openapi",
+                  "mixed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contract": {
+            "const": "mixed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contract": {
+            "const": "custom"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "protocol"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "protocol"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "websocket"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "contains": {
+              "const": "websocket"
+            },
+            "not": {
+              "contains": {
+                "const": "tcp"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "protocol"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "tcp"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "contains": {
+              "const": "tcp"
+            },
+            "not": {
+              "contains": {
+                "const": "websocket"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "protocol"
+        ],
+        "properties": {
+          "protocol": {
+            "const": "binary-frame"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transports": {
+            "allOf": [
+              {
+                "contains": {
+                  "const": "websocket"
+                }
+              },
+              {
+                "contains": {
+                  "const": "tcp"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "transports": {
+            "contains": {
+              "const": "websocket"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "protocol"
+        ],
+        "properties": {
+          "protocol": {
+            "enum": [
+              "websocket",
+              "binary-frame"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "transports": {
+            "contains": {
+              "const": "tcp"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "protocol"
+        ],
+        "properties": {
+          "protocol": {
+            "enum": [
+              "tcp",
+              "binary-frame"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

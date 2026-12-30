@@ -1,0 +1,107 @@
+version: 1
+
+# Central target policy for every service manifest. This file describes which
+# executor owns each language and where its version is locked. It does not
+# claim that the executor has run in the current checkout.
+defaults:
+  output_template: generated/{service}/{target}
+  output_templates:
+    go: generated/{service}/go
+    typescript: generated/{service}/typescript
+    swift: generated/{service}/swift
+    kotlin: generated/{service}/kotlin
+  version_policy: version_source_required
+
+targets:
+  go:
+    status: configured
+    runtime: google.golang.org/protobuf,google.golang.org/grpc,connectrpc.com/connect
+    version_source: service/api/buf.lock + service/api/buf.gen.sdk.yaml
+    contracts:
+      protobuf:
+        status: configured
+        executor: buf
+        config: api/buf.gen.sdk.yaml
+      openapi:
+        status: configured
+        executor: openapi-generator
+        version_source: sdk-generator/tool-versions.yaml
+      mixed:
+        status: configured
+        executor: composite
+        components: [protobuf, openapi]
+      custom:
+        status: planned
+        executor: service-owned
+
+  typescript:
+    status: configured
+    runtime: service-owned HTTP runtime
+    version_source: service/clients/typescript/package-lock.json
+    contracts:
+      protobuf:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check typescript
+      openapi:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check typescript
+      mixed:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check typescript
+      custom:
+        status: planned
+        executor: service-owned
+
+  swift:
+    status: configured
+    runtime: SwiftProtobuf,Connect-Swift or service HTTP runtime
+    version_source: service/clients/apple/Package.resolved
+    contracts:
+      protobuf:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check swift
+      openapi:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check swift
+      mixed:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check swift
+      custom:
+        status: planned
+        executor: service-owned
+
+  kotlin:
+    status: configured
+    runtime: protobuf-kotlin,grpc-kotlin or service HTTP runtime
+    version_source: service/clients/android/gradle/libs.versions.toml
+    contracts:
+      protobuf:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check kotlin
+      openapi:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check kotlin
+      mixed:
+        status: configured
+        executor: service-script
+        entrypoint: clients/typescript/tool/generate.mjs
+        check: clients/typescript/tool/generate.mjs --check kotlin
+      custom:
+        status: planned
+        executor: service-owned
