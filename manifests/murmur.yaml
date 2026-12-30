@@ -1,0 +1,42 @@
+service: murmur
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/murmur/v1/feed.proto
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - FeedService/AddComment
+  - FeedService/AddReaction
+  - FeedService/CreatePost
+  - FeedService/DeleteComment
+  - FeedService/DeletePost
+  - FeedService/GetPerson
+  - FeedService/GetPost
+  - FeedService/ListComments
+  - FeedService/ListPosts
+  - FeedService/ListReactions
+  - FeedService/ListSubscribers
+  - FeedService/ListSubscriptions
+  - FeedService/RemoveReaction
+  - FeedService/ReportComment
+  - FeedService/ReportPost
+  - FeedService/Subscribe
+  - FeedService/Unsubscribe
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-murmur-sdk
+  version: planned
+  registry: planned

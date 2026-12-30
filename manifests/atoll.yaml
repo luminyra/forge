@@ -1,0 +1,43 @@
+service: atoll
+contract: openapi
+source:
+  kind: openapi
+  path: clients/openapi.json
+transports:
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - rest/cancel
+  - rest/closePreview
+  - rest/command
+  - rest/commands
+  - rest/createLease
+  - rest/download
+  - rest/extend
+  - rest/files
+  - rest/lease
+  - rest/leases
+  - rest/openPreview
+  - rest/output
+  - rest/previews
+  - rest/realPath
+  - rest/remove
+  - rest/start
+  - rest/stats
+  - rest/stop
+  - rest/templates
+  - rest/upload
+rest:
+  generator: openapi-generator
+  openapi: v3.1
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-atoll-sdk
+  version: planned
+  registry: planned

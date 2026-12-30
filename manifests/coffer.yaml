@@ -1,0 +1,43 @@
+service: coffer
+contract: openapi
+source:
+  kind: openapi
+  path: clients/openapi.json
+transports:
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - rest/activate
+  - rest/approvals
+  - rest/approve
+  - rest/audit
+  - rest/credential
+  - rest/credentials
+  - rest/deny
+  - rest/destroy
+  - rest/disable
+  - rest/grant
+  - rest/grants
+  - rest/invocation
+  - rest/invocations
+  - rest/me
+  - rest/providers
+  - rest/register
+  - rest/resolve
+  - rest/revoke
+  - rest/rotate
+  - rest/test
+rest:
+  generator: openapi-generator
+  openapi: v3.1
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-coffer-sdk
+  version: planned
+  registry: planned

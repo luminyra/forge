@@ -1,0 +1,65 @@
+service: lark
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/lark/chat/v1/chat.proto
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - ChatService/AbortStream
+  - ChatService/AddMembers
+  - ChatService/AddReaction
+  - ChatService/AppendStream
+  - ChatService/ClearHistory
+  - ChatService/CreateDirectConversation
+  - ChatService/CreateGroup
+  - ChatService/CreateUpload
+  - ChatService/DisbandGroup
+  - ChatService/EditMessage
+  - ChatService/FinishStream
+  - ChatService/GetConversation
+  - ChatService/GetDownloadURL
+  - ChatService/GetStream
+  - ChatService/HideConversation
+  - ChatService/LeaveConversation
+  - ChatService/ListConversations
+  - ChatService/ListMembers
+  - ChatService/ListReactions
+  - ChatService/ListStreams
+  - ChatService/MarkRead
+  - ChatService/MarkUnread
+  - ChatService/PullMessages
+  - ChatService/RecallMessage
+  - ChatService/RemoveMember
+  - ChatService/RemoveReaction
+  - ChatService/ReportMessages
+  - ChatService/SearchMessages
+  - ChatService/SendMessage
+  - ChatService/SetGroupSilence
+  - ChatService/SetMemberRole
+  - ChatService/SetMemberSilence
+  - ChatService/SetMuted
+  - ChatService/SetPinned
+  - ChatService/StartStream
+  - ChatService/Sync
+  - ChatService/TransferOwnership
+  - ChatService/Typing
+  - ChatService/UnhideConversation
+  - ChatService/UpdateGroup
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-lark-sdk
+  version: planned
+  registry: planned

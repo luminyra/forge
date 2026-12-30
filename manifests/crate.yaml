@@ -1,0 +1,31 @@
+service: crate
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/crate/v1/crate.proto
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - FileService/CompleteUpload
+  - FileService/CreateUpload
+  - FileService/DeleteFile
+  - FileService/GetDownloadURLs
+  - FileService/GetPartAddresses
+  - FileService/ListFiles
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-crate-sdk
+  version: planned
+  registry: planned

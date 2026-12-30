@@ -1,0 +1,43 @@
+service: till
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/till/payment/v1/payment.proto
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - AppStoreService/GetAppStoreAccount
+  - AppStoreService/SubmitAppStoreTransaction
+  - CreditService/GetBalance
+  - CreditService/ListEntries
+  - PaymentService/CancelPayment
+  - PaymentService/CreatePayment
+  - PaymentService/GetPayment
+  - PaymentService/ListPacks
+  - PaymentService/ListPayments
+  - PaymentService/ListRefunds
+  - SubscriptionService/CancelSubscription
+  - SubscriptionService/ChangeSubscription
+  - SubscriptionService/CreateSubscription
+  - SubscriptionService/GetSubscription
+  - SubscriptionService/ListInvoices
+  - SubscriptionService/ListPlans
+  - SubscriptionService/ListSubscriptions
+  - SubscriptionService/ResumeSubscription
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-till-sdk
+  version: planned
+  registry: planned

@@ -1,0 +1,68 @@
+service: ward
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/ward
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - AccessService/ListMyOrganizations
+  - AccountService/BeginPasskeyRegistration
+  - AccountService/ChangeEmail
+  - AccountService/ChangePassword
+  - AccountService/ChangePhone
+  - AccountService/ConfirmPhoneChange
+  - AccountService/ConfirmTotp
+  - AccountService/CreatePasskey
+  - AccountService/DeleteAccount
+  - AccountService/DeleteIdentity
+  - AccountService/DeletePasskey
+  - AccountService/DisableTotp
+  - AccountService/EnrollTotp
+  - AccountService/GetFactors
+  - AccountService/GetProfile
+  - AccountService/ListEvents
+  - AccountService/ListIdentities
+  - AccountService/ListPasskeys
+  - AccountService/ListSessions
+  - AccountService/RegenerateRecoveryCodes
+  - AccountService/RevokeAllSessions
+  - AccountService/RevokeSession
+  - AccountService/SetPushToken
+  - AccountService/SetUsername
+  - AccountService/UpdateProfile
+  - MachineService/DeleteMyMachine
+  - MachineService/DeleteMyMachineKey
+  - MachineService/DisableMyMachine
+  - MachineService/ListMyMachines
+  - SessionService/BeginPasskey
+  - SessionService/Login
+  - SessionService/Logout
+  - SessionService/Refresh
+  - SessionService/SendCode
+  - SessionService/SignInWithCode
+  - SessionService/SignInWithPasskey
+  - SessionService/VerifyFactor
+  - UserService/ConfirmEmailChange
+  - UserService/Register
+  - UserService/RequestPasswordReset
+  - UserService/ResendVerificationEmail
+  - UserService/ResetPassword
+  - UserService/VerifyEmail
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-ward-sdk
+  version: planned
+  registry: planned

@@ -1,0 +1,30 @@
+service: mast
+# Mixed API surfaces: edge HTTP is OpenAPI, while control/backend RPC is Protobuf.
+contract: mixed
+sources:
+  - kind: protobuf
+    path: api/proto/mast/v1
+  - kind: openapi
+    path: clients/openapi.json
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - rest/ingest
+  - rest/snapshot
+rest:
+  generator: openapi-generator
+  openapi: v3.1
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-mast-sdk
+  version: planned
+  registry: planned

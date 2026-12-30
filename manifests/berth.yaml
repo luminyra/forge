@@ -1,0 +1,38 @@
+service: berth
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/berth/plugin/v1
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - PluginService/DecideApproval
+  - PluginService/DeleteCredential
+  - PluginService/GetPlugin
+  - PluginService/InstallPlugin
+  - PluginService/ListApprovals
+  - PluginService/ListInstallTools
+  - PluginService/ListInstalls
+  - PluginService/ListPlugins
+  - PluginService/OpenPage
+  - PluginService/SetCredential
+  - PluginService/StartAuthorization
+  - PluginService/UninstallPlugin
+  - PluginService/UpdateInstall
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-berth-sdk
+  version: planned
+  registry: planned

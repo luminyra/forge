@@ -1,0 +1,31 @@
+service: bell
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/bell/v1/bell.proto
+transports:
+  - connect
+  - grpc
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - InboxService/GetPreferences
+  - InboxService/GetUnreadCount
+  - InboxService/ListInbox
+  - InboxService/MarkAllRead
+  - InboxService/MarkRead
+  - InboxService/UpdatePreferences
+rest:
+  generator: grpc-gateway
+  openapi: v2
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-bell-sdk
+  version: planned
+  registry: planned

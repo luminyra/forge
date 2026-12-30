@@ -1,0 +1,31 @@
+service: weir
+contract: openapi
+source:
+  kind: openapi
+  path: clients/openapi.json
+transports:
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - rest/budgets
+  - rest/createKey
+  - rest/keyOptions
+  - rest/keys
+  - rest/me
+  - rest/revokeKey
+  - rest/updateMe
+  - rest/usage
+rest:
+  generator: openapi-generator
+  openapi: v3.1
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-weir-sdk
+  version: planned
+  registry: planned

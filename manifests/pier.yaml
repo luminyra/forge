@@ -1,0 +1,21 @@
+service: pier
+contract: custom
+source:
+  kind: custom
+  path: api
+protocol: binary-frame
+transports:
+  - tcp
+  - websocket
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+runtime:
+  name: pier-frame-runtime
+  version: planned
+package:
+  name: luminyra-pier-sdk
+  version: planned
+  registry: planned

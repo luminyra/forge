@@ -1,0 +1,28 @@
+service: beacon
+contract: openapi
+source:
+  kind: openapi
+  path: clients/openapi.json
+transports:
+  - rest
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - rest/bind
+  - rest/forget
+  - rest/redirectUrl
+  - rest/share
+  - rest/track
+rest:
+  generator: openapi-generator
+  openapi: v3.1
+runtime:
+  name: luminyra-sdk-runtime
+  version: planned
+package:
+  name: luminyra-beacon-sdk
+  version: planned
+  registry: planned

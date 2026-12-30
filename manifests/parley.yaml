@@ -1,0 +1,33 @@
+service: parley
+contract: protobuf
+source:
+  kind: protobuf
+  path: api/proto/parley/v1/backend.proto
+protocol: websocket
+transports:
+  - grpc
+  - rest
+  - websocket
+targets:
+  - go
+  - typescript
+  - swift
+  - kotlin
+public_methods:
+  - BackendService/ControlGuest
+  - BackendService/CreateInvitation
+  - BackendService/CreateMeeting
+  - BackendService/EndSession
+  - BackendService/GetUsage
+  - BackendService/IssueHostTicket
+  - BackendService/ListGuests
+  - BackendService/SetMicrophonePolicy
+rest:
+  generator: manual-http
+runtime:
+  name: parley-realtime-runtime
+  version: planned
+package:
+  name: luminyra-parley-sdk
+  version: planned
+  registry: planned
